@@ -1,0 +1,391 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FF Sensitivity Generator Pro (Rango 200 Dinámico)</title>
+    <style>
+        :root {
+            --bg-main: #060913;
+            --bg-card: #0d1224;
+            --bg-input: #131a35;
+            --neon-ff: #ff4a1c; 
+            --neon-blue: #00f0ff;
+            --neon-green: #39ff14;
+            --text-main: #ffffff;
+            --text-muted: #6b7c96;
+            --border: #1f294d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image: radial-gradient(circle at 50% 50%, #241113 0%, var(--bg-main) 70%);
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .card {
+            background: rgba(13, 18, 36, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 20px 40px rgba(255, 74, 28, 0.05);
+            border-color: rgba(255, 74, 28, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(45deg, #ff4a1c, #ff9f1c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .header p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 15px;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--neon-ff);
+            box-shadow: 0 0 12px rgba(255, 74, 28, 0.25);
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 800;
+            color: #000;
+            background: linear-gradient(135deg, #ff4a1c 0%, #ff9f1c 100%);
+            box-shadow: 0 4px 20px rgba(255, 74, 28, 0.3);
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-generate:hover {
+            box-shadow: 0 0 25px rgba(255, 74, 28, 0.5);
+            transform: scale(1.02);
+        }
+
+        .btn-generate:disabled {
+            background: #1f294d;
+            color: var(--text-muted);
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .results-container {
+            display: none;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--border);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .sensi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .sensi-item {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .sensi-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .sensi-value {
+            font-family: 'Consolas', monospace;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--neon-blue);
+        }
+
+        .dpi-box {
+            background: rgba(57, 255, 20, 0.05);
+            border: 1px dashed var(--neon-green);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            color: var(--neon-green);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .loader {
+            display: none;
+            width: 100%;
+            height: 4px;
+            background: var(--bg-input);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+        .loader-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--neon-ff);
+            box-shadow: 0 0 10px var(--neon-ff);
+            transition: width 0.1s linear;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="card">
+        <div class="header">
+            <h1>🎯 Sensi Generator Pro</h1>
+            <p>Algoritmo de calibración optimizado (Escala 0 - 200)</p>
+        </div>
+
+        <div class="form-group">
+            <label for="dispositivo">Tipo de Dispositivo</label>
+            <select id="dispositivo">
+                <option value="celular">Celular (Android / iOS)</option>
+                <option value="tablet">Tablet / iPad</option>
+                <option value="emulador">PC / Emulador</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="estilo">Estilo de Juego</label>
+            <select id="estilo">
+                <option value="rush">Rush agresivo (Corta distancia)</option>
+                <option value="preciso">Preciso en Mira (Media/Larga)</option>
+                <option value="equilibrado">Equilibrado / General</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="marca">Marca del equipo</label>
+            <input type="text" id="marca" placeholder="Ej. Xiaomi, Samsung, iPhone..." required>
+        </div>
+
+        <button class="btn-generate" id="btnCalcular">Calcular Configuración</button>
+
+        <div class="loader" id="loader">
+            <div class="loader-bar" id="loaderBar"></div>
+        </div>
+
+        <div class="results-container" id="resultados">
+            <div class="sensi-grid">
+                <div class="sensi-item">
+                    <span class="sensi-label">General</span>
+                    <span class="sensi-value" id="vGeneral">0</span>
+                </div>
+                <div class="sensi-item">
+                    <span class="sensi-label">Mira de Punto Rojo</span>
+                    <span class="sensi-value" id="vPunto">0</span>
+                </div>
+                <div class="sensi-item">
+                    <span class="sensi-label">Mira X2</span>
+                    <span class="sensi-value" id="vX2">0</span>
+                </div>
+                <div class="sensi-item">
+                    <span class="sensi-label">Mira X4</span>
+                    <span class="sensi-value" id="vX4">0</span>
+                </div>
+                <div class="sensi-item">
+                    <span class="sensi-label">Mira AWM</span>
+                    <span class="sensi-value" id="vAwm">0</span>
+                </div>
+                <div class="sensi-item">
+                    <span class="sensi-label">Cámara (360)</span>
+                    <span class="sensi-value" id="vCamara">0</span>
+                </div>
+            </div>
+            <div class="dpi-box" id="vDpi">
+                Recomendación de DPI: Calibrando...
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    document.getElementById('btnCalcular').addEventListener('click', () => {
+        const marca = document.getElementById('marca').value.trim();
+        if(!marca) {
+            alert("Por favor, introduce la marca de tu dispositivo.");
+            return;
+        }
+
+        const btn = document.getElementById('btnCalcular');
+        const loader = document.getElementById('loader');
+        const loaderBar = document.getElementById('loaderBar');
+        const resultados = document.getElementById('resultados');
+
+        resultados.style.display = "none";
+        btn.disabled = true;
+        loader.style.display = "block";
+        loaderBar.style.width = "0%";
+
+        let progreso = 0;
+        const intervalo = setInterval(() => {
+            progreso += 5;
+            loaderBar.style.width = `${progreso}%`;
+
+            if (progreso >= 100) {
+                clearInterval(intervalo);
+                btn.disabled = false;
+                loader.style.display = "none";
+                generarSensibilidad();
+            }
+        }, 80);
+    });
+
+    // Función auxiliar para obtener un número aleatorio entre un mínimo y un máximo
+    function obtenerAleatorio(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generarSensibilidad() {
+        const dispositivo = document.getElementById('dispositivo').value;
+        const estilo = document.getElementById('estilo').value;
+        
+        // Rangos lógicos iniciales (mínimo y máximo para cada uno)
+        let rGen = [170, 190], rPunto = [165, 185], rX2 = [160, 180], rX4 = [155, 175], rAwm = [80, 110], rCam = [140, 165];
+        let dpiMin = 500, dpiMax = 620;
+        let esEmulador = false;
+
+        if (dispositivo === "tablet") {
+            rGen = [150, 170]; rPunto = [145, 165]; rX2 = [140, 158]; rX4 = [135, 150];
+            dpiMin = 400; dpiMax = 480;
+        } else if (dispositivo === "emulador") {
+            esEmulador = true;
+            rGen = [65, 85]; rPunto = [75, 95]; rX2 = [70, 85]; rX4 = [65, 78]; rAwm = [45, 65]; rCam = [70, 90];
+        }
+
+        // Alteración de los rangos según el estilo de juego elegido
+        if (estilo === "rush") {
+            // Aumenta la velocidad si es agresivo
+            rGen = rGen.map(v => v + 10);
+            rPunto = rPunto.map(v => v + 10);
+            dpiMin += 40; dpiMax += 40;
+        } else if (estilo === "preciso") {
+            // Un poco más baja la general para no errar balas, pero mira X4 más alta
+            rGen = rGen.map(v => v - 12);
+            rX4 = rX4.map(v => v + 12);
+            dpiMin -= 30; dpiMax -= 30;
+        }
+
+        // Función para limpiar y asegurar que el resultado esté estrictamente entre 10 y 200
+        const fijarLimites = (val) => Math.min(200, Math.max(10, val));
+
+        // Generación puramente aleatoria dentro del rango calculado
+        document.getElementById('vGeneral').innerText = fijarLimites(obtenerAleatorio(rGen[0], rGen[1]));
+        document.getElementById('vPunto').innerText = fijarLimites(obtenerAleatorio(rPunto[0], rPunto[1]));
+        document.getElementById('vX2').innerText = fijarLimites(obtenerAleatorio(rX2[0], rX2[1]));
+        document.getElementById('vX4').innerText = fijarLimites(obtenerAleatorio(rX4[0], rX4[1]));
+        document.getElementById('vAwm').innerText = fijarLimites(obtenerAleatorio(rAwm[0], rAwm[1]));
+        document.getElementById('vCamara').innerText = fijarLimites(obtenerAleatorio(rCam[0], rCam[1]));
+        
+        // Botón de disparo aleatorio entre 42% y 52%
+        const botonDisparo = obtenerAleatorio(42, 52);
+
+        if(!esEmulador) {
+            const dpiFinal = obtenerAleatorio(dpiMin, dpiMax);
+            document.getElementById('vDpi').innerText = `🔥 DPI Recomendado: ${dpiFinal} | Botón de disparo: ${botonDisparo}%`;
+        } else {
+            // Para PC genera valores aleatorios de sensibilidad del emulador (ejes X e Y)
+            const sensX = (Math.random() * (1.3 - 0.8) + 0.8).toFixed(1);
+            const sensY = (Math.random() * (1.6 - 1.1) + 1.1).toFixed(1);
+            document.getElementById('vDpi').innerText = `💻 Config. Emulador ➔ Y: ${sensY} | X: ${sensX} | Botón: ${botonDisparo}%`;
+        }
+
+        document.getElementById('resultados').style.display = "block";
+    }
+</script>
+</body>
+</html>
